@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML: el esqueleto de la web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EC;
+    --paper-line:#DCD2BC;
+    --navy:#173350;
+    --blue:#2D5F8A;
+    --teal:#3FB8AF;
+    --coral:#F0654A;
+    --ink:#1C1C1C;
+    --muted:#6b6558;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Nunito',sans-serif;
+    line-height:1.6;
+  }
+  /* blueprint grid backdrop */
+  .grid-bg{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size:36px 36px;
+    opacity:.5;
+  }
+  h1,h2,h3{
+    font-family:'Space Grotesk',sans-serif;
+    color:var(--navy);
+    margin-top:0;
+  }
+  code, .tag, .mono{
+    font-family:'JetBrains Mono',monospace;
+  }
+  section{
+    max-width:900px;
+    margin:0 auto;
+    padding:90px 24px;
+    border-bottom:1px dashed var(--paper-line);
+  }
+  section:last-of-type{border-bottom:none;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--teal);
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"</>";
+    color:var(--coral);
+  }
+  p.lead{font-size:19px;color:#3a3630;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:92vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    border-bottom:1px dashed var(--paper-line);
+    position:relative;
+  }
+  .hero .crop{
+    position:absolute;
+    width:26px;height:26px;
+    border:2px solid var(--navy);
+  }
+  .crop.tl{top:28px;left:24px;border-right:none;border-bottom:none;}
+  .crop.tr{top:28px;right:24px;border-left:none;border-bottom:none;}
+  .crop.bl{bottom:28px;left:24px;border-right:none;border-top:none;}
+  .crop.br{bottom:28px;right:24px;border-left:none;border-top:none;}
+  .hero h1{
+    font-size:clamp(38px,6vw,68px);
+    line-height:1.05;
+    max-width:780px;
+  }
+  .hero h1 span{color:var(--coral);}
+  .stage{
+    margin-top:40px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:0;
+    border:1px solid var(--navy);
+    border-radius:10px;
+    overflow:hidden;
+    background:var(--card);
+    box-shadow:0 14px 34px rgba(23,51,80,.12);
+  }
+  .stage-tabs{
+    display:flex;
+    background:var(--navy);
+  }
+  .stage-tabs button{
+    flex:1;
+    padding:12px 16px;
+    background:transparent;
+    border:none;
+    color:#cfe0ee;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  .stage-tabs button.active{
+    color:#fff;
+    border-bottom-color:var(--coral);
+    background:rgba(255,255,255,.06);
+  }
+  .stage-body{min-height:220px;}
+  .stage-panel{display:none;padding:22px 24px;}
+  .stage-panel.active{display:block;}
+  .stage-panel pre{
+    margin:0;
+    font-family:'JetBrains Mono',monospace;
+    font-size:14.5px;
+    color:#2a2a2a;
+    white-space:pre-wrap;
+    line-height:1.7;
+  }
+  .rendered-demo h2{margin:0 0 6px;}
+  .rendered-demo{
+    padding:6px 4px;
+  }
+  .rendered-demo button.fake{
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:6px;
+    font-weight:700;
+    font-family:'Nunito';
+    margin-top:10px;
+  }
+
+  /* ---------- ANATOMY ---------- */
+  .anatomy-wrap{
+    background:var(--card);
+    border:1px solid var(--navy);
+    border-radius:10px;
+    padding:40px 30px 30px;
+    box-shadow:0 14px 34px rgba(23,51,80,.08);
+  }
+  .anatomy-line{
+    font-family:'JetBrains Mono',monospace;
+    font-size:clamp(18px,3vw,26px);
+    text-align:center;
+    letter-spacing:.02em;
+    margin-bottom:34px;
+  }
+  .anatomy-line span{
+    padding:3px 2px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .anatomy-line span:hover, .anatomy-line span.active{
+    background:#FFEADF;
+  }
+  .anatomy-line .op{color:var(--blue);}
+  .anatomy-line .attr{color:var(--coral);}
+  .anatomy-line .val{color:#8a5a1f;}
+  .anatomy-line .cl{color:var(--blue);}
+  .anatomy-line .content{color:var(--ink);}
+  .anatomy-explain{
+    min-height:70px;
+    background:var(--paper);
+    border:1px dashed var(--paper-line);
+    border-radius:8px;
+    padding:16px 20px;
+    font-size:15px;
+    color:#4a453c;
+  }
+  .anatomy-explain b{color:var(--navy);}
+
+  /* ---------- STRUCTURE ---------- */
+  .doc-diagram{
+    display:grid;
+    gap:10px;
+  }
+  .doc-row{
+    display:flex;
+    align-items:stretch;
+    gap:14px;
+    cursor:pointer;
+    border:1px solid transparent;
+    border-radius:8px;
+    padding:6px 10px;
+  }
+  .doc-row:hover, .doc-row.active{
+    background:#fff;
+    border-color:var(--paper-line);
+  }
+  .doc-tagname{
+    width:120px;
+    flex-shrink:0;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    color:var(--blue);
+    padding-top:4px;
+  }
+  .doc-indent-1{margin-left:24px;}
+  .doc-indent-2{margin-left:48px;}
+  .doc-desc{
+    font-size:14.5px;
+    color:var(--muted);
+    padding-top:4px;
+  }
+  .doc-detail{
+    margin-top:20px;
+    background:var(--card);
+    border:1px solid var(--navy);
+    border-radius:8px;
+    padding:18px 22px;
+    font-size:15px;
+    min-height:60px;
+  }
+  .doc-detail b{color:var(--coral);}
+
+  /* ---------- TAGS PLAYGROUND ---------- */
+  .tag-gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .tag-chip{
+    font-family:'JetBrains Mono',monospace;
+    background:var(--navy);
+    color:#fff;
+    text-align:center;
+    padding:10px 6px;
+    border-radius:6px;
+    font-size:13.5px;
+    cursor:pointer;
+    border:2px solid var(--navy);
+  }
+  .tag-chip.active{
+    background:var(--coral);
+    border-color:var(--coral);
+  }
+  .playground{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  @media(max-width:720px){.playground{grid-template-columns:1fr;}}
+  .pg-panel{
+    border:1px solid var(--navy);
+    border-radius:10px;
+    overflow:hidden;
+    background:var(--card);
+  }
+  .pg-head{
+    background:var(--navy);
+    color:#cfe0ee;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    padding:8px 14px;
+    letter-spacing:.05em;
+  }
+  #tagCode{
+    width:100%;
+    border:none;
+    resize:vertical;
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    padding:16px;
+    min-height:180px;
+    outline:none;
+  }
+  #tagPreview{
+    padding:16px;
+    min-height:180px;
+  }
+
+  /* ---------- FORMS SECTION ---------- */
+  .form-types{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;
+    margin:26px 0 30px;
+  }
+  .form-type-card{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:10px;
+    padding:14px;
+    cursor:pointer;
+  }
+  .form-type-card.active{
+    border-color:var(--coral);
+    box-shadow:0 6px 18px rgba(240,101,74,.18);
+  }
+  .form-type-card .tname{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--teal);
+    display:block;
+    margin-bottom:8px;
+  }
+  .form-live-demo{
+    background:var(--card);
+    border:1px solid var(--navy);
+    border-radius:10px;
+    padding:24px;
+  }
+  .form-live-demo label{
+    display:block;
+    font-weight:700;
+    margin-bottom:6px;
+    color:var(--navy);
+    font-size:14px;
+  }
+  .form-live-demo input, .form-live-demo select, .form-live-demo textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid var(--paper-line);
+    border-radius:6px;
+    font-family:'Nunito';
+    font-size:15px;
+    margin-bottom:4px;
+  }
+
+  /* ---------- EXERCISE ---------- */
+  .exercise-wrap{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:18px;
+  }
+  @media(max-width:800px){.exercise-wrap{grid-template-columns:1fr;}}
+  #exCode{
+    width:100%;
+    min-height:320px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13.5px;
+    padding:16px;
+    border:1px solid var(--navy);
+    border-radius:10px;
+    resize:vertical;
+    outline:none;
+  }
+  .checklist{
+    background:var(--card);
+    border:1px solid var(--navy);
+    border-radius:10px;
+    padding:20px;
+  }
+  .checklist li{
+    list-style:none;
+    padding:8px 0 8px 30px;
+    position:relative;
+    font-size:14.5px;
+    color:var(--muted);
+  }
+  .checklist li::before{
+    content:"○";
+    position:absolute;
+    left:0;
+    color:var(--paper-line);
+    font-size:18px;
+  }
+  .checklist li.done{color:var(--ink);font-weight:700;}
+  .checklist li.done::before{
+    content:"●";
+    color:var(--teal);
+  }
+  #exPreviewFrame{
+    width:100%;
+    height:200px;
+    border:1px dashed var(--paper-line);
+    border-radius:8px;
+    background:#fff;
+  }
+  .btn{
+    display:inline-block;
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:11px 20px;
+    border-radius:7px;
+    font-weight:700;
+    font-family:'Nunito';
+    cursor:pointer;
+    font-size:14.5px;
+    margin-right:8px;
+    margin-top:10px;
+  }
+  .btn.alt{background:var(--coral);}
+  .btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+  #hint, #solution{
+    margin-top:14px;
+    font-size:14px;
+    background:var(--paper);
+    border-left:3px solid var(--teal);
+    padding:12px 16px;
+    display:none;
+    white-space:pre-wrap;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  footer{
+    text-align:center;
+    padding:40px 20px 70px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+  <div class="eyebrow">Plano 01 · fundamentos</div>
+  <h1>HTML es el <span>plano</span> de toda página web.</h1>
+  <p class="lead" style="max-width:640px;">Antes de pintar paredes (CSS) o instalar la luz (JavaScript), un edificio necesita columnas, vigas y cuartos. Eso es HTML: la estructura que sostiene todo lo demás.</p>
+
+  <div class="stage">
+    <div class="stage-tabs">
+      <button class="active" data-tab="code">código</button>
+      <button data-tab="rendered">lo que ve el usuario</button>
+    </div>
+    <div class="stage-body">
+      <div class="stage-panel active" id="tab-code">
+        <pre>&lt;h2&gt;Bienvenida&lt;/h2&gt;
+&lt;p&gt;Este es un párrafo normal.&lt;/p&gt;
+&lt;button&gt;Haz clic&lt;/button&gt;</pre>
+      </div>
+      <div class="stage-panel" id="tab-rendered">
+        <div class="rendered-demo">
+          <h2>Bienvenida</h2>
+          <p>Este es un párrafo normal.</p>
+          <button class="fake">Haz clic</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANATOMY -->
+<section id="anatomy">
+  <div class="eyebrow">Plano 02 · anatomía</div>
+  <h2>¿De qué está hecha una etiqueta?</h2>
+  <p class="lead">Toca cada parte de la línea para ver qué hace.</p>
+
+  <div class="anatomy-wrap">
+    <div class="anatomy-line">
+      <span class="op" data-key="open">&lt;p</span><span class="attr" data-key="attr"> class</span>=<span class="val" data-key="value">"aviso"</span><span class="op" data-key="open2">&gt;</span><span class="content" data-key="content">Hola, mundo</span><span class="cl" data-key="close">&lt;/p&gt;</span>
+    </div>
+    <div class="anatomy-explain" id="anatomyExplain">Toca cualquier parte de la etiqueta de arriba para ver su explicación aquí. 👆</div>
+  </div>
+</section>
+
+<!-- STRUCTURE -->
+<section id="structure">
+  <div class="eyebrow">Plano 03 · estructura del documento</div>
+  <h2>El esqueleto que llevan todas las páginas</h2>
+  <p class="lead">Toda página HTML sigue el mismo orden de cuartos. Da clic en cada uno.</p>
+
+  <div class="doc-diagram" id="docDiagram">
+    <div class="doc-row" data-key="doctype"><span class="doc-tagname">&lt;!DOCTYPE&gt;</span><span class="doc-desc">Le avisa al navegador qué versión de HTML estás usando.</span></div>
+    <div class="doc-row" data-key="html"><span class="doc-tagname">&lt;html&gt;</span><span class="doc-desc">La caja que contiene absolutamente todo.</span></div>
+    <div class="doc-row doc-indent-1" data-key="head"><span class="doc-tagname">&lt;head&gt;</span><span class="doc-desc">Información que el usuario no ve directamente: título de pestaña, enlaces a CSS, etc.</span></div>
+    <div class="doc-row doc-indent-1" data-key="body"><span class="doc-tagname">&lt;body&gt;</span><span class="doc-desc">Todo lo que sí se ve: textos, imágenes, botones, formularios.</span></div>
+  </div>
+  <div class="doc-detail" id="docDetail">Da clic en una etiqueta del esquema para ver el detalle aquí.</div>
+</section>
+
+<!-- COMMON TAGS PLAYGROUND -->
+<section id="tags">
+  <div class="eyebrow">Plano 04 · materiales de construcción</div>
+  <h2>Las etiquetas que más vas a usar</h2>
+  <p class="lead">Elige una etiqueta, edita el código a la izquierda y mira el resultado a la derecha en tiempo real.</p>
+
+  <div class="tag-gallery" id="tagGallery">
+    <div class="tag-chip active" data-code="&lt;h1&gt;Título principal&lt;/h1&gt;
+&lt;h2&gt;Subtítulo&lt;/h2&gt;">&lt;h1&gt;-&lt;h6&gt;</div>
+    <div class="tag-chip" data-code="&lt;p&gt;Un párrafo cuenta una idea completa. Puedes escribir varias oraciones dentro de la misma etiqueta.&lt;/p&gt;">&lt;p&gt;</div>
+    <div class="tag-chip" data-code="&lt;a href=&quot;https://tec.mx&quot;&gt;Visita el Tec&lt;/a&gt;">&lt;a&gt;</div>
+    <div class="tag-chip" data-code="&lt;img src=&quot;https://picsum.photos/200/120&quot; alt=&quot;Foto de ejemplo&quot;&gt;">&lt;img&gt;</div>
+    <div class="tag-chip" data-code="&lt;ul&gt;
+  &lt;li&gt;Tarea 1&lt;/li&gt;
+  &lt;li&gt;Tarea 2&lt;/li&gt;
+  &lt;li&gt;Tarea 3&lt;/li&gt;
+&lt;/ul&gt;">&lt;ul&gt;&lt;li&gt;</div>
+    <div class="tag-chip" data-code="&lt;div style=&quot;padding:10px;border:1px solid #2D5F8A;border-radius:8px;&quot;&gt;
+  Una caja contenedora
+&lt;/div&gt;">&lt;div&gt;</div>
+  </div>
+
+  <div class="playground">
+    <div class="pg-panel">
+      <div class="pg-head">EDITA AQUÍ</div>
+      <textarea id="tagCode"></textarea>
+    </div>
+    <div class="pg-panel">
+      <div class="pg-head">RESULTADO EN VIVO</div>
+      <div id="tagPreview"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMS -->
+<section id="forms">
+  <div class="eyebrow">Plano 05 · formularios</div>
+  <h2>Formularios: cómo la página te escucha</h2>
+  <p class="lead">Un formulario junta varios tipos de <code>&lt;input&gt;</code> para recibir información de quien lo usa. Elige un tipo para ver su código.</p>
+
+  <div class="form-types" id="formTypes">
+    <div class="form-type-card active" data-type="text"><span class="tname">type="text"</span>Texto libre, como un nombre.</div>
+    <div class="form-type-card" data-type="email"><span class="tname">type="email"</span>Valida que tenga formato de correo.</div>
+    <div class="form-type-card" data-type="radio"><span class="tname">type="radio"</span>Elegir una sola opción entre varias.</div>
+    <div class="form-type-card" data-type="checkbox"><span class="tname">type="checkbox"</span>Marcar una o varias casillas.</div>
+    <div class="form-type-card" data-type="select"><span class="tname">&lt;select&gt;</span>Menú desplegable de opciones.</div>
+  </div>
+
+  <div class="form-live-demo" id="formDemo"></div>
+</section>
+
+<!-- EXERCISE -->
+<section id="exercise">
+  <div class="eyebrow">Plano 06 · ejercicio</div>
+  <h2>Ahora te toca: arma un mini formulario de contacto</h2>
+  <p class="lead">Escribe HTML de verdad en el editor para cumplir las 4 metas de la derecha. La vista previa se actualiza sola.</p>
+
+  <div class="exercise-wrap">
+    <div>
+      <textarea id="exCode" spellcheck="false">&lt;!-- Escribe tu formulario aquí --&gt;
+</textarea>
+      <button class="btn" id="checkBtn">Revisar</button>
+      <button class="btn ghost" id="hintBtn">Pista</button>
+      <button class="btn ghost" id="solutionBtn">Ver solución</button>
+      <div id="hint"></div>
+      <div id="solution"></div>
+    </div>
+    <div>
+      <div class="checklist">
+        <ul>
+          <li id="goal-form">Hay una etiqueta &lt;form&gt;</li>
+          <li id="goal-label">Al menos una etiqueta &lt;label&gt;</li>
+          <li id="goal-textinput">Un &lt;input type="text"&gt; para el nombre</li>
+          <li id="goal-emailinput">Un &lt;input type="email"&gt; para el correo</li>
+          <li id="goal-button">Un &lt;button&gt; para enviar</li>
+        </ul>
+      </div>
+      <p class="eyebrow" style="margin-top:16px;">vista previa</p>
+      <iframe id="exPreviewFrame"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer>hecho con HTML, para aprender HTML — clase de Emiliano</footer>
+
+<script>
+// ---------- HERO TABS ----------
+document.querySelectorAll('.stage-tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.stage-tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.stage-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- ANATOMY ----------
+const anatomyInfo = {
+  open: "Etiqueta de apertura: avisa dónde empieza el elemento. Casi siempre tiene su etiqueta de cierre al final.",
+  attr: "Atributo: agrega información extra a la etiqueta. Aquí <b>class</b> sirve para identificar o darle estilo al elemento.",
+  value: "Valor del atributo: va entre comillas, justo después del signo =.",
+  open2: "Este símbolo cierra la etiqueta de apertura. A partir de aquí empieza el contenido.",
+  content: "Contenido: es lo que realmente se muestra en la página, entre la apertura y el cierre.",
+  close: "Etiqueta de cierre: siempre lleva una diagonal (/) antes del nombre. Le dice al navegador 'aquí termina este elemento'."
+};
+document.querySelectorAll('.anatomy-line span').forEach(span=>{
+  span.addEventListener('click',()=>{
+    document.querySelectorAll('.anatomy-line span').forEach(s=>s.classList.remove('active'));
+    span.classList.add('active');
+    document.getElementById('anatomyExplain').innerHTML = anatomyInfo[span.dataset.key];
+  });
+});
+
+// ---------- STRUCTURE ----------
+const docInfo = {
+  doctype: "<b>&lt;!DOCTYPE html&gt;</b> siempre va en la primera línea del archivo, y no lleva etiqueta de cierre. Sin ella, el navegador podría interpretar tu página con reglas viejas.",
+  html: "<b>&lt;html&gt;</b> envuelve todo el documento. Todo lo demás — head y body — vive dentro de esta etiqueta.",
+  head: "<b>&lt;head&gt;</b> guarda el título que aparece en la pestaña del navegador, la conexión con archivos CSS, y otros metadatos. El usuario no ve directamente lo que hay adentro.",
+  body: "<b>&lt;body&gt;</b> es donde vive todo lo visible: encabezados, párrafos, imágenes, formularios, botones. Es la sección donde vas a trabajar el 90% del tiempo."
+};
+document.querySelectorAll('.doc-row').forEach(row=>{
+  row.addEventListener('click',()=>{
+    document.querySelectorAll('.doc-row').forEach(r=>r.classList.remove('active'));
+    row.classList.add('active');
+    document.getElementById('docDetail').innerHTML = docInfo[row.dataset.key];
+  });
+});
+
+// ---------- TAGS PLAYGROUND ----------
+const tagCode = document.getElementById('tagCode');
+const tagPreview = document.getElementById('tagPreview');
+function renderTagPreview(){ tagPreview.innerHTML = tagCode.value; }
+document.querySelectorAll('.tag-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.tag-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    tagCode.value = chip.dataset.code;
+    renderTagPreview();
+  });
+});
+tagCode.addEventListener('input', renderTagPreview);
+tagCode.value = document.querySelector('.tag-chip.active').dataset.code;
+renderTagPreview();
+
+// ---------- FORMS DEMO ----------
+const formDemos = {
+  text: {code:'&lt;label&gt;Nombre&lt;/label&gt;\n&lt;input type="text" placeholder="Escribe tu nombre"&gt;', html:'<label>Nombre</label><input type="text" placeholder="Escribe tu nombre">'},
+  email: {code:'&lt;label&gt;Correo&lt;/label&gt;\n&lt;input type="email" placeholder="tucorreo@ejemplo.com"&gt;', html:'<label>Correo</label><input type="email" placeholder="tucorreo@ejemplo.com">'},
+  radio: {code:'&lt;label&gt;&lt;input type="radio" name="plan"&gt; Plan básico&lt;/label&gt;\n&lt;label&gt;&lt;input type="radio" name="plan"&gt; Plan premium&lt;/label&gt;', html:'<label style="font-weight:400"><input type="radio" name="plan_demo"> Plan básico</label><br><label style="font-weight:400"><input type="radio" name="plan_demo"> Plan premium</label>'},
+  checkbox: {code:'&lt;label&gt;&lt;input type="checkbox"&gt; Acepto los términos&lt;/label&gt;', html:'<label style="font-weight:400"><input type="checkbox"> Acepto los términos</label>'},
+  select: {code:'&lt;label&gt;Grado&lt;/label&gt;\n&lt;select&gt;\n  &lt;option&gt;1ro&lt;/option&gt;\n  &lt;option&gt;2do&lt;/option&gt;\n&lt;/select&gt;', html:'<label>Grado</label><select><option>1ro</option><option>2do</option></select>'}
+};
+function paintFormDemo(type){
+  const d = formDemos[type];
+  document.getElementById('formDemo').innerHTML =
+    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:13px;background:#FAF6EC;border:1px dashed #DCD2BC;border-radius:8px;padding:12px 16px;margin-bottom:16px;white-space:pre-wrap;">'+d.code+'</div>' + d.html;
+}
+document.querySelectorAll('.form-type-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    document.querySelectorAll('.form-type-card').forEach(c=>c.classList.remove('active'));
+    card.classList.add('active');
+    paintFormDemo(card.dataset.type);
+  });
+});
+paintFormDemo('text');
+
+// ---------- EXERCISE ----------
+const exCode = document.getElementById('exCode');
+const exFrame = document.getElementById('exPreviewFrame');
+function updateExPreview(){
+  const doc = exFrame.contentDocument;
+  doc.open();
+  doc.write('<body style="font-family:sans-serif;padding:10px;">'+exCode.value+'</body>');
+  doc.close();
+}
+exCode.addEventListener('input', updateExPreview);
+updateExPreview();
+
+document.getElementById('checkBtn').addEventListener('click',()=>{
+  const v = exCode.value;
+  const checks = {
+    'goal-form': /<form[\s>]/i.test(v),
+    'goal-label': /<label[\s>]/i.test(v),
+    'goal-textinput': /<input[^>]*type=["']?text["']?[^>]*>/i.test(v),
+    'goal-emailinput': /<input[^>]*type=["']?email["']?[^>]*>/i.test(v),
+    'goal-button': /<button[\s>]/i.test(v)
+  };
+  Object.entries(checks).forEach(([id, ok])=>{
+    document.getElementById(id).classList.toggle('done', ok);
+  });
+});
+
+document.getElementById('hintBtn').addEventListener('click',()=>{
+  const h = document.getElementById('hint');
+  h.style.display = h.style.display==='block' ? 'none' : 'block';
+  h.textContent = "Empieza con <form>...</form>. Adentro, cada campo suele ir en pares: un <label> que dice qué es, seguido de su <input>. No olvides el <button> al final para enviar.";
+});
+
+document.getElementById('solutionBtn').addEventListener('click',()=>{
+  const s = document.getElementById('solution');
+  s.style.display = s.style.display==='block' ? 'none' : 'block';
+  s.textContent =
+'<form>\n' +
+'  <label>Nombre</label>\n' +
+'  <input type="text" placeholder="Tu nombre">\n\n' +
+'  <label>Correo</label>\n' +
+'  <input type="email" placeholder="tucorreo@ejemplo.com">\n\n' +
+'  <button>Enviar</button>\n' +
+'</form>';
+});
+</script>
+</body>
+</html>
